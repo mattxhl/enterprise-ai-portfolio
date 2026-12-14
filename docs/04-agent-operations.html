@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="V2 Agent Operations Visibility: sanitized PostgreSQL telemetry, a protected aggregate dashboard, and scoped hosted verification.">
+<title>Agent Operations Visibility | Enterprise AI Portfolio</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#18283b;background:#f3f6fa;line-height:1.65}body{margin:0}main{max-width:1120px;margin:auto;padding:32px 22px 64px}a{color:#165b98}nav{display:flex;gap:22px;flex-wrap:wrap}header{margin:42px 0 28px;max-width:870px}h1{font-size:clamp(30px,5vw,44px);line-height:1.15}.label{font-size:13px;color:#52677e;text-transform:uppercase;letter-spacing:.08em}section{margin-top:38px;padding-top:12px;border-top:1px solid #dce3ec}figure{margin:24px 0;background:white;border:1px solid #dce3ec;border-radius:12px;padding:18px;overflow-x:auto}svg{display:block;width:100%;min-width:720px;font-family:inherit;font-size:16px}figcaption{color:#52677e;margin-top:12px}.note{background:#fff2d4;padding:18px;border-radius:8px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #dce3ec;padding:14px;text-align:left;vertical-align:top}th{background:#e9eff6}code{background:#e7edf4;padding:2px 5px;overflow-wrap:anywhere}li{margin:10px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.card{background:#fff;border:1px solid #dce3ec;padding:20px;border-radius:10px}.card h3{margin-top:0}footer{margin-top:44px;color:#52677e;font-size:14px}a:focus-visible{outline:3px solid #165b98;outline-offset:4px}@media print{body{background:white}nav{display:none}svg{min-width:0}section{break-inside:avoid}}
+
+*{box-sizing:border-box}.intro{font-size:19px}.snapshot{font-size:2rem;font-weight:650;margin:0;color:#165b98}.card p:last-child{margin-bottom:0}caption{text-align:left;font-weight:600;padding:0 0 12px}.table-wrap{margin:20px 0}th[scope=row]{font-weight:600;background:#fff}h2{font-size:26px}h3{font-size:20px}small{color:#52677e}.note{border-left:4px solid #b57a1b}p,li,td,th{overflow-wrap:anywhere}a:focus-visible{outline:3px solid #165b98;outline-offset:4px}
+</style>
+</head>
+<body><main>
+<nav aria-label="Portfolio navigation">
+<a href="index.html">Portfolio home</a>
+<a href="01-public-reader-demo.html">Public reader</a>
+<a href="02-role-access-demo.html">Role access</a>
+<a href="03-architecture.html">Architecture</a>
+</nav>
+<header>
+<p class="label">04 · V2 Milestone 1 · Operational visibility</p>
+<h1>Agent Operations Visibility</h1>
+<p class="intro">Measured behavior across requests: execution outcomes, answer dispositions, authorization denials, latency samples, and tool and provider activity.</p>
+<p>The existing per-answer Inspector explains one execution. V2 adds sanitized PostgreSQL telemetry and a separately protected aggregate Operations dashboard. The core behavior has been demonstrated in the hosted application.</p>
+<p><strong>Evidence date:</strong> December 13, 2026, America/Chicago (December 14 UTC). The values below are a recorded snapshot supplied by the project operator.</p>
+</header>
+
+<section aria-labelledby="snapshot-title">
+<h2 id="snapshot-title">A four-request hosted snapshot</h2>
+<div class="cards">
+<article class="card"><h3>Recorded requests</h3><p class="snapshot">4</p><p>Stored records in the selected hosted window.</p></article>
+<article class="card"><h3>Answered</h3><p class="snapshot">2</p><p>Application answer disposition; correctness was not reviewed.</p></article>
+<article class="card"><h3>Abstained</h3><p class="snapshot">1</p><p>The Inspector showed deterministic abstention when retrieval evidence was below the configured threshold.</p></article>
+<article class="card"><h3>Denied</h3><p class="snapshot">1</p><p>A protected employee-data tool was denied for a reader.</p></article>
+</div>
+<p class="note"><strong>Execution success is separate from answer correctness.</strong> All four recorded requests completed successfully at the application level. One produced an abstention and another an access denial. The 4/4 execution result is a small smoke-check observation, not an answer-accuracy score.</p>
+<div class="table-wrap"><table>
+<caption>Additional measured observations in the same snapshot</caption>
+<thead><tr><th scope="col">Measurement</th><th scope="col">Observed</th><th scope="col">Meaning and limit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Admission</th><td>4 admitted</td><td>No rate-limit or drain rejection was demonstrated.</td></tr>
+<tr><th scope="row">Tool records</th><td>2 completed knowledge searches; 1 denied employee lookup</td><td>Tool authorization and execution outcomes are measured independently.</td></tr>
+<tr><th scope="row">Generation attempts</th><td>11 started and completed; 0 failed or unresolved</td><td>One request can include several model calls. Provider-event coverage does not establish exact token usage or cost.</td></tr>
+<tr><th scope="row">Agent and trace latency</th><td>4 samples each; 0 missing in these groups</td><td>P50/P95 remained unavailable below the five-sample display threshold.</td></tr>
+<tr><th scope="row">Repeated stages</th><td>Some groups had at least 5 measured occurrences</td><td>Those groups displayed percentiles. Occurrence counts and distinct request counts have different meanings.</td></tr>
+</tbody></table></div>
+<p>During subsequent browser smoke checks, a fresh request increased the recorded count. This page preserves the four-request snapshot; it does not present a live total.</p>
+</section>
+
+<section aria-labelledby="engineering-title">
+<h2 id="engineering-title">What changed in the application</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sanitized projection</th><td>Maps allowlisted request, stage, tool and provider observations into typed, bounded records. Missing measurements remain unavailable.</td></tr>
+<tr><th scope="row">Optional persistence</th><td>Stores a request row and bounded observation rows in one independent transaction. Request UUIDs prevent duplicate insertion. A failed optional write preserves the ordinary answer or error.</td></tr>
+<tr><th scope="row">Protected aggregates</th><td>Backend-authorized queries calculate recorded volume, separate outcome populations, latency samples and detail breakdowns.</td></tr>
+<tr><th scope="row">Operations UI</th><td>An authorized operator selects an environment and time window, then explicitly refreshes. Results include sample counts and data-coverage limits.</td></tr>
+</tbody></table></div>
+<p>The implementation reuses FastAPI, Streamlit, the existing PostgreSQL database and Cloud Build pipeline. Persistence uses one optional write attempt and one isolated lazy connection per backend instance. There is no telemetry queue or delivery retry; records can be lost if a write fails or a process stops.</p>
+</section>
+
+<section aria-labelledby="privacy-title">
+<h2 id="privacy-title">Separate access and limited data</h2>
+<p>Aggregate access requires a separate operations permission checked by the backend. The private operator could view Operations; the project operator confirmed the tab was hidden for all three ordinary demo accounts. Owning an answer Inspector does not automatically grant operations access.</p>
+<p>Telemetry excludes raw questions and answers, retrieved documents and chunks, tool arguments and results, employee values, credentials, raw traces and exception payloads. A trace ID is correlation metadata and grants no permission to retrieve conversation content.</p>
+<p>Conversation storage and application logs are separate sensitive stores. The telemetry design does not claim to sanitize every existing application log.</p>
+<p>The Operations dashboard is available only to an assigned operations identity. Normal live demo credentials do not include this permission; the summary here can be read without signing in.</p>
+</section>
+
+<section aria-labelledby="latency-title">
+<h2 id="latency-title">Reading latency correctly</h2>
+<ul>
+<li><strong>P50:</strong> the median measured duration, describing a typical observation.</li>
+<li><strong>P95:</strong> the 95th-percentile duration, helping reveal slower observations. It is not the maximum.</li>
+<li><strong>Sample counts matter:</strong> the dashboard suppresses these percentiles below five measured samples and warns about small groups. Five is a display threshold, not statistical confidence.</li>
+<li><strong>Timing boundaries matter:</strong> agent duration, backend trace duration, and the frontend/backend round trip cover different work. Browser rendering time is not measured by these fields.</li>
+<li><strong>Stages can overlap and repeat:</strong> their durations should not be added together to infer total request latency.</li>
+</ul>
+</section>
+
+<section aria-labelledby="verification-title">
+<h2 id="verification-title">Verification and operational lessons</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Evidence</th><th scope="col">What it establishes</th><th scope="col">Boundary</th></tr></thead>
+<tbody>
+<tr><th scope="row">Cloud Build verification</th><td>Successful build-only runs covered schema constraints, duplicate handling, rollback, optional-write isolation, aggregate calculations, permissions and UI behavior. Maintenance regressions also exercised actual CLI paths with real disposable PostgreSQL.</td><td>These are scoped automated checks, not a production load test or hosted correctness evaluation. Pooler startup restrictions were simulated.</td></tr>
+<tr><th scope="row">Hosted browser checks</th><td>Recorded volume increased; abstention and denial appeared separately; the Inspector agreed with the abstention case; the Operations tab was hidden for normal demo accounts.</td><td>Small operator-confirmed smoke checks. Direct unauthorized API tests were automated, not newly repeated against the hosted deployment.</td></tr>
+<tr><th scope="row">Release verification</th><td>The maintenance release completed successfully, and both application services were ready on the expected source with all traffic on their inspected latest revisions.</td><td>Deployment provenance was checked separately. Optional per-record release metadata remained unavailable.</td></tr>
+<tr><th scope="row">Hosted cleanup dry-run</th><td>The source-verified cleanup CLI ran with SSL and read-only transactions: 0 expired rows, 0 deleted rows, apply disabled. The saved migration-job template remained unchanged.</td><td>Counts cover all telemetry environments. No production deletion or automatic cleanup schedule was demonstrated.</td></tr>
+</tbody></table></div>
+<p>During activation, answers completed while the aggregate store remained empty. Source review found timeout settings supplied as database startup options, which pooled connections can reject. The correction kept SQL limits inside transactions and added regression coverage for the actual application connection setup. Hosted telemetry appeared after the correction; the exact original hosted database error was not captured.</p>
+<p><strong>Retention:</strong> aggregate query visibility is limited to 30 days. Physical cleanup remains an explicit bounded maintenance operation; a verified daily routine is still open. Log and backup retention must be confirmed independently.</p>
+</section>
+
+<section aria-labelledby="scope-title">
+<h2 id="scope-title">Milestone boundary</h2>
+<p>V1 remains frozen. V2 Milestone 1 demonstrates the sanitized telemetry store and protected aggregate dashboard. Feedback, human-reviewed correctness, and confirmed failures promoted into the existing regression evaluation suite remain later work. A sanitized request-list view is a separate proposal.</p>
+<p>Coverage excludes authentication and input-validation failures before tracing, unfinished or lost records, client-only failures and other endpoints. HTTP success, citations and future positive feedback do not establish correctness. Exact token usage, monetary cost, user feedback and human-reviewed correctness are unavailable here.</p>
+<p><a href="03-architecture.html">Explore the architecture</a> · <a href="01-public-reader-demo.html">See the reader walkthrough</a> · <a href="https://enterprise-ai-frontend-655698171583.us-west1.run.app" target="_blank" rel="noopener noreferrer">Open the live demo</a></p>
+</section>
+<footer>
+<p>Matthew Xu · Enterprise AI Knowledge &amp; Action Hub</p>
+<p>This page is a manually transcribed summary of operator-supplied hosted screenshots, command results and reviewed implementation evidence. Raw conversations, trace IDs and credentials are omitted. The implementation repository and detailed test artifacts remain private.</p>
+<a href="https://github.com/mattxhl/enterprise-ai-portfolio">Browse the portfolio repository</a>
+</footer>
+</main></body></html>

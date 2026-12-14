@@ -5,6 +5,7 @@ A portfolio demonstration of an enterprise AI agent that combines grounded knowl
 ## Live links
 
 - [Start here: portfolio home](https://mattxhl.github.io/enterprise-ai-portfolio/)
+- [V2 Agent Operations Visibility](https://mattxhl.github.io/enterprise-ai-portfolio/04-agent-operations.html)
 - [Architecture & engineering decisions](https://mattxhl.github.io/enterprise-ai-portfolio/03-architecture.html)
 - [Open the live Cloud Run demo](https://enterprise-ai-frontend-655698171583.us-west1.run.app)
 - [View the public reader demonstration](https://mattxhl.github.io/enterprise-ai-portfolio/01-public-reader-demo.html)
@@ -47,6 +48,8 @@ These screenshots were captured locally. Hosted sign-in is now enabled for assig
 - Google Cloud Run deployment
 - Neon PostgreSQL with SSL
 - Secret Manager and automated Cloud Build release validation
+- Sanitized request telemetry and a separately authorized aggregate Operations dashboard
+- Independent execution, answer-disposition and authorization-denial measurements
 
 ## Deployment evidence
 
@@ -65,6 +68,30 @@ Automatic deployment was verified on November 15, 2026: PR 70 merged as `e21f822
 ## V1 scope
 
 V1 feature scope is complete and frozen. Maintenance and documentation corrections may continue through reviewed PRs. Automated browser checks, automatic rollback, separate approver duties and narrower build permissions are deferred improvements. This is a portfolio demonstration, not a claim of enterprise production qualification.
+
+## V2 Milestone 1: Agent Operations Visibility
+
+The [Operations evidence page](https://mattxhl.github.io/enterprise-ai-portfolio/04-agent-operations.html)
+documents the hosted demonstration of a sanitized PostgreSQL telemetry store and
+protected aggregate dashboard. It extends the existing per-answer Inspector
+without changing the frozen V1 boundary.
+
+A recorded four-request snapshot from December 13, 2026 (America/Chicago) showed
+two answered dispositions, one abstention and one denial. All four executions
+completed successfully at the application level; this is not an accuracy score.
+The private operator could view Operations, while the tab was hidden for all
+three normal demo accounts. New browser requests subsequently increased the count.
+
+The dashboard shows sample counts, independent outcome populations and measured
+tool/provider/stage observations. Missing values remain unavailable; latency
+percentiles are suppressed below five measured samples. Telemetry excludes raw
+questions/answers, documents, employee values, credentials and raw traces.
+
+Cloud Build checks and the maintenance release passed. A hosted SSL/read-only
+cleanup dry-run reported zero expired and zero deleted rows. Physical deletion
+was tested only in disposable PostgreSQL; a verified daily cleanup routine and
+independent log/backup retention remain open. Feedback, reviewed correctness and
+a sanitized request list are later work.
 
 ## Screenshot
 
