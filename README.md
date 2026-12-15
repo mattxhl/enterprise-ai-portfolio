@@ -6,6 +6,7 @@ A portfolio demonstration of an enterprise AI agent that combines grounded knowl
 
 - [Start here: portfolio home](https://mattxhl.github.io/enterprise-ai-portfolio/)
 - [V2 Agent Operations Visibility](https://mattxhl.github.io/enterprise-ai-portfolio/04-agent-operations.html)
+- [V2 Answer Feedback & Regression Evaluation](https://mattxhl.github.io/enterprise-ai-portfolio/05-answer-quality.html)
 - [Architecture & engineering decisions](https://mattxhl.github.io/enterprise-ai-portfolio/03-architecture.html)
 - [Open the live Cloud Run demo](https://enterprise-ai-frontend-655698171583.us-west1.run.app)
 - [View the public reader demonstration](https://mattxhl.github.io/enterprise-ai-portfolio/01-public-reader-demo.html)
@@ -50,6 +51,8 @@ These screenshots were captured locally. Hosted sign-in is now enabled for assig
 - Secret Manager and automated Cloud Build release validation
 - Sanitized request telemetry and a separately authorized aggregate Operations dashboard
 - Independent execution, answer-disposition and authorization-denial measurements
+- Owned-answer feedback, protected review and evidence-gated findings
+- Controlled failing-before/passing-after regression retained in Cloud Build
 
 ## Deployment evidence
 
@@ -90,8 +93,13 @@ questions/answers, documents, employee values, credentials and raw traces.
 Cloud Build checks and the maintenance release passed. A hosted SSL/read-only
 cleanup dry-run reported zero expired and zero deleted rows. Physical deletion
 was tested only in disposable PostgreSQL; a verified daily cleanup routine and
-independent log/backup retention remain open. Feedback, reviewed correctness and
-a sanitized request list are later work.
+independent log/backup retention remain open. A sanitized request list remains a separate proposal.
+
+## V2 Milestone 2: Answer Feedback and Regression Evaluation
+
+The [answer-quality evidence page](https://mattxhl.github.io/enterprise-ai-portfolio/05-answer-quality.html) covers optional account-level feedback, a separately protected metadata review queue, review findings and a controlled synthetic regression. The hosted own-answer feedback and findings lifecycle were smoke-checked; the released evidence entry appeared in the reviewer selector.
+
+A concrete evaluator defect was reproduced: the agent safely abstained after source provenance validation failed, but the evaluator did not recognize that strategy. The same focused test failed before correction and passed afterward using the shared abstention strategy definition. Cloud Build retains this regression alongside the existing golden suite. The evidence describes an evaluator defect, not an incorrect hosted answer or a general accuracy rate. No unrelated smoke-test vote was labeled a confirmed failure.
 
 ## Screenshot
 
